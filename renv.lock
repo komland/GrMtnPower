@@ -1,6 +1,6 @@
 {
   "R": {
-    "Version": "4.5.2",
+    "Version": "4.5.3",
     "Repositories": [
       {
         "Name": "CRAN",
@@ -50,13 +50,6 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Hash": "543776ae6848fde2f48ff3816d0628bc"
-    },
-    "bslib": {
-      "Package": "bslib",
-      "Version": "0.9.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "70a6489cc254171fb9b4a7f130f44dca"
     },
     "cachem": {
       "Package": "cachem",
@@ -128,13 +121,6 @@
       "Repository": "CRAN",
       "Hash": "aa5e1cd11c2d15497494c5292d7ffcc8"
     },
-    "fontawesome": {
-      "Package": "fontawesome",
-      "Version": "0.5.3",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "bd1297f9b5b1fc1372d19e2c4cd82215"
-    },
     "foreach": {
       "Package": "foreach",
       "Version": "1.5.2",
@@ -170,13 +156,6 @@
       "Repository": "CRAN",
       "Hash": "102298e238c14eb830cc4b5edd23c3e8"
     },
-    "httpuv": {
-      "Package": "httpuv",
-      "Version": "1.6.16",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "6c3c8728e40326de6529a5c46e377e5c"
-    },
     "httr": {
       "Package": "httr",
       "Version": "1.4.7",
@@ -205,13 +184,6 @@
       "Repository": "CRAN",
       "Hash": "b0776f526d36d8bd4a3344a88fe165c4"
     },
-    "later": {
-      "Package": "later",
-      "Version": "1.4.4",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "a729883bff94b606cd4f0445aeed95b5"
-    },
     "lattice": {
       "Package": "lattice",
       "Version": "0.22-5",
@@ -221,10 +193,10 @@
     },
     "lifecycle": {
       "Package": "lifecycle",
-      "Version": "1.0.4",
+      "Version": "1.0.5",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "b8552d117e1b808b09a832f589b79035"
+      "Hash": "36dbfe4fba6c064db50a671a90297c85"
     },
     "lubridate": {
       "Package": "lubridate",
@@ -275,26 +247,12 @@
       "Repository": "CRAN",
       "Hash": "d5811dade9cd3a34a9038a45f1a59bae"
     },
-    "otel": {
-      "Package": "otel",
-      "Version": "0.2.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "627d6993db1043703c0b084fa432f21f"
-    },
     "plyr": {
       "Package": "plyr",
       "Version": "1.8.9",
       "Source": "Repository",
       "Repository": "CRAN",
       "Hash": "6b8177fd19982f0020743fadbfdbd933"
-    },
-    "promises": {
-      "Package": "promises",
-      "Version": "1.5.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "62cb899ed5fff70d4e918ec1b762bf7c"
     },
     "qgam": {
       "Package": "qgam",
@@ -319,10 +277,10 @@
     },
     "rlang": {
       "Package": "rlang",
-      "Version": "1.1.6",
+      "Version": "1.2.0",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "892124978869b74935dc3934c42bfe5a"
+      "Hash": "f88151fb9ca15e72dc351deb1328716e"
     },
     "sass": {
       "Package": "sass",
@@ -331,12 +289,12 @@
       "Repository": "CRAN",
       "Hash": "3fb78d066fb92299b1d13f6a7c9a90a8"
     },
-    "shiny": {
-      "Package": "shiny",
-      "Version": "1.12.1",
+    "scam": {
+      "Package": "scam",
+      "Version": "1.2-22",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "4eee104c56972c9ef07741219099b0dd"
+      "Hash": "5687e7ed51b1b44f956a6f23d7cb1979"
     },
     "solarPos": {
       "Package": "solarPos",
@@ -344,13 +302,6 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Hash": "ab2200b2e805e0de9d10a8b3b4dcde96"
-    },
-    "sourcetools": {
-      "Package": "sourcetools",
-      "Version": "0.1.7-1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "5f5a7629f956619d519205ec475fe647"
     },
     "sys": {
       "Package": "sys",
