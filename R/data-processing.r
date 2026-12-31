@@ -59,28 +59,15 @@ add_consumption_derived <- function(dat) {
 #' @param dat data.table with 'dateTime' (POSIXct) column
 #' @param lon longitude of observation site (default: Green Mountain Power location)
 #' @param lat latitude of observation site (default: Green Mountain Power location)
-#' @param panel_slope panel tilt angle in degrees (default: 32)
-#' @param panel_aspect panel azimuth direction in degrees true (default: 227)
-#' @return data.table with new columns: JD, zenith, azimuth, angle_of_incidence (for non-NA generation rows)
+#' @return data.table with new columns: JD, zenith, azimuth (for all rows)
 #' @details
 #' Requires solarPos package with solarPosition() and julianDay() functions.
-#' Only adds columns for rows with non-NA generation (PV system data).
-#' 
-#' Angle of incidence (AOI) is computed as the angle between the sun's direct beam
-#' and the panel surface normal:
-#'   cos(AOI) = sin(altitude) * cos(slope) + cos(altitude) * sin(slope) * cos(azimuth - aspect)
-#' where altitude = 90 - zenith.
-#' AOI is clipped to [0, 180] degrees; values > 90 indicate sun behind the panel.
-add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674,
-                                panel_slope = 32, panel_aspect = 227) {
-  # Filter to rows with generation data
-  subdat <- dat[!is.na(generation), .(dateTime, generation)]
-  
+add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674) {
   # Convert to UTC for solar position calculation (solarPos package expects UTC)
-  subdat[, dateTime_utc := with_tz(dateTime, "UTC")]
+  dat[, dateTime_utc := with_tz(dateTime, "UTC")]
   
   # Compute Julian Day using UTC time
-  subdat[, JD := julianDay(
+  dat[, JD := julianDay(
     year(dateTime_utc),
     month(dateTime_utc),
     mday(dateTime_utc),
@@ -88,37 +75,16 @@ add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674,
   )]
   
   # Get solar position
-  sunPos <- solarPosition(jd = subdat[, JD], lon = lon, lat = lat)
+  sunPos <- solarPosition(jd = dat[, JD], lon = lon, lat = lat)
   
-  # Add to subdat
-  subdat[, `:=`(
+  # Add to data
+  dat[, `:=`(
     zenith = sunPos[, 1],
     azimuth = sunPos[, 2]
   )]
   
-  # Compute angle of incidence
-  # altitude = 90 - zenith (sun height above horizon)
-  altitude_rad <- (90 - subdat[, zenith]) * pi / 180
-  slope_rad <- panel_slope * pi / 180
-  aspect_rad <- panel_aspect * pi / 180
-  azimuth_rad <- subdat[, azimuth] * pi / 180
-  
-  cos_aoi <- sin(altitude_rad) * cos(slope_rad) + 
-             cos(altitude_rad) * sin(slope_rad) * cos(azimuth_rad - aspect_rad)
-  
-  # Clamp to [-1, 1] to avoid numerical issues with acos
-  cos_aoi <- pmax(pmin(cos_aoi, 1), -1)
-  
-  # AOI in degrees
-  subdat[, angle_of_incidence := acos(cos_aoi) * 180 / pi]
-  
-  # Merge back to full dataset (will have NA for non-generation rows)
-  dat <- dat[subdat, on = "dateTime", `:=`(
-    JD = i.JD,
-    zenith = i.zenith,
-    azimuth = i.azimuth,
-    angle_of_incidence = i.angle_of_incidence
-  )]
+  # Clean up temporary column
+  dat[, dateTime_utc := NULL]
   
   return(dat)
 }
