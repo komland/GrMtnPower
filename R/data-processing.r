@@ -54,16 +54,25 @@ add_consumption_derived <- function(dat) {
   return(dat)
 }
 
-#' Add solar position columns (azimuth, zenith)
+#' Add solar position columns (azimuth, zenith, angle_of_incidence)
 #'
 #' @param dat data.table with 'dateTime' (POSIXct) column
 #' @param lon longitude of observation site (default: Green Mountain Power location)
 #' @param lat latitude of observation site (default: Green Mountain Power location)
-#' @return data.table with new columns: JD, zenith, azimuth (for non-NA generation rows)
+#' @param panel_slope panel tilt angle in degrees (default: 32)
+#' @param panel_aspect panel azimuth direction in degrees true (default: 227)
+#' @return data.table with new columns: JD, zenith, azimuth, angle_of_incidence (for non-NA generation rows)
 #' @details
 #' Requires solarPos package with solarPosition() and julianDay() functions.
 #' Only adds columns for rows with non-NA generation (PV system data).
-add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674) {
+#' 
+#' Angle of incidence (AOI) is computed as the angle between the sun's direct beam
+#' and the panel surface normal:
+#'   cos(AOI) = sin(altitude) * cos(slope) + cos(altitude) * sin(slope) * cos(azimuth - aspect)
+#' where altitude = 90 - zenith.
+#' AOI is clipped to [0, 180] degrees; values > 90 indicate sun behind the panel.
+add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674,
+                                panel_slope = 32, panel_aspect = 227) {
   # Filter to rows with generation data
   subdat <- dat[!is.na(generation), .(dateTime, generation)]
   
@@ -87,11 +96,28 @@ add_solar_position <- function(dat, lon = -72.979348, lat = 44.468674) {
     azimuth = sunPos[, 2]
   )]
   
+  # Compute angle of incidence
+  # altitude = 90 - zenith (sun height above horizon)
+  altitude_rad <- (90 - subdat[, zenith]) * pi / 180
+  slope_rad <- panel_slope * pi / 180
+  aspect_rad <- panel_aspect * pi / 180
+  azimuth_rad <- subdat[, azimuth] * pi / 180
+  
+  cos_aoi <- sin(altitude_rad) * cos(slope_rad) + 
+             cos(altitude_rad) * sin(slope_rad) * cos(azimuth_rad - aspect_rad)
+  
+  # Clamp to [-1, 1] to avoid numerical issues with acos
+  cos_aoi <- pmax(pmin(cos_aoi, 1), -1)
+  
+  # AOI in degrees
+  subdat[, angle_of_incidence := acos(cos_aoi) * 180 / pi]
+  
   # Merge back to full dataset (will have NA for non-generation rows)
   dat <- dat[subdat, on = "dateTime", `:=`(
     JD = i.JD,
     zenith = i.zenith,
-    azimuth = i.azimuth
+    azimuth = i.azimuth,
+    angle_of_incidence = i.angle_of_incidence
   )]
   
   return(dat)
@@ -202,7 +228,7 @@ remove_incomplete_days <- function(dat) {
 #' Apply all standard transformations to raw API data
 #'
 #' @param dat data.table from API with columns: date, consumed, generation, returnedGeneration, consumedTotal
-#' @param addSolarPos logical: compute solar position (requires solarPos package)
+#' @param addSolarPos logical: compute solar position and angle of incidence (requires solarPos package)
 #' @return data.table with all standardized columns added
 apply_standard_transformations <- function(dat, addSolarPos = FALSE) {
   dat <- add_datetime_columns(dat)
