@@ -1,0 +1,12 @@
+{
+  "permission": {
+    "edit": {
+      "*.R": "allow",
+      "*.md": "allow",
+      "*.stan": "allow"
+    },
+    "executeCode": {
+      "*": "allow"
+    }
+  }
+}
