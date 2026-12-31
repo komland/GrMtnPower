@@ -208,3 +208,49 @@ apply_standard_transformations <- function(dat, addSolarPos = FALSE) {
   
   return(dat)
 }
+
+#' Filter to plausible generation hours using zenith thresholds
+#'
+#' @param dat data.table with 'generation', 'dayOfYear', 'zenith', 'azimuth' columns
+#' @param threshold_curves data.table with dayOfYear, morning_zenith_threshold, evening_zenith_threshold
+#'   (default: loads from zenith_threshold_curves.rds in repo root)
+#' @return filtered data.table, keeping only rows where generation *could* physically occur
+#' @details
+#' Removes rows where zenith angle exceeds the observed threshold for that day/direction.
+#' Morning (azimuth < 180): zenith <= morning_threshold(dayOfYear)
+#' Evening (azimuth >= 180): zenith <= evening_threshold(dayOfYear)
+#' Rows with NA generation, zenith, or azimuth are removed.
+#' This filters out "genuine zero" hours (deep night, far pre-dawn, far post-dusk)
+#' while preserving valid morning/evening data with diffuse generation.
+filter_by_zenith_threshold <- function(dat, threshold_curves = NULL) {
+  if (is.null(threshold_curves)) {
+    if (file.exists("zenith_threshold_curves.rds")) {
+      threshold_curves <- readRDS("zenith_threshold_curves.rds")
+    } else {
+      stop("threshold_curves not provided and zenith_threshold_curves.rds not found")
+    }
+  }
+  
+  # Merge thresholds onto data
+  dat <- merge(dat, threshold_curves, by = "dayOfYear", all.x = TRUE)
+  
+  # Remove rows with missing solar position data
+  dat <- dat[!is.na(generation) & !is.na(zenith) & !is.na(azimuth)]
+  
+  # Apply directional thresholds
+  # Morning (azimuth < 180): zenith <= morning threshold
+  # Evening (azimuth >= 180): zenith <= evening threshold
+  dat[, keep := fifelse(
+    azimuth < 180,
+    zenith <= morning_zenith_threshold,
+    zenith <= evening_zenith_threshold
+  )]
+  
+  dat <- dat[keep == TRUE]
+  dat[, keep := NULL]  # remove temporary column
+  
+  # Clean up threshold columns (optional; remove if you want to keep them)
+  dat[, c("morning_zenith_threshold", "evening_zenith_threshold") := NULL]
+  
+  return(dat)
+}
